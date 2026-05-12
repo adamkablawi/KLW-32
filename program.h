@@ -5,176 +5,454 @@
 
 uint32_t program[] = {
     0x0F000000,    // [0x000] LDI R0, 0
-    0x0F600050,    // [0x001] LDI R6, 80
-    0x0F700050,    // [0x002] LDI R7, 80
-    0x0F30007E,    // [0x003] LDI R3, 126
-    0x0F40005E,    // [0x004] LDI R4, 94
-    0x0F500001,    // [0x005] LDI R5, 1
-    0x0F800001,    // [0x006] LDI R8, 1
-    0x80A000A5,    // [0x007] LDA R10, vram_base
-    0x80BFFF0C,    // [0x008] LDA R11, MMIO_NET_ROLE
-    0x81B000AA,    // [0x009] STA R11, role
-    0x80BFFF0B,    // [0x00A] LDA R11, MMIO_NET_STATUS
-    0x2AB00001,    // [0x00B] CMPI R11, 1
-    0xC200000A,    // [0x00C] JNE wait_net
-    0xC0000032,    // [0x00D] JMP frame
-    0x80B000A5,    // [0x00E] LDA R11, vram_base
-    0x80C000A6,    // [0x00F] LDA R12, vram_end
-    0x27BC0000,    // [0x010] CMP R11, R12
-    0xC4000015,    // [0x011] JGE clear_done
-    0x310B0000,    // [0x012] STX R0, R11, R0
-    0x28B00001,    // [0x013] ADDI R11, 1
-    0xC0000010,    // [0x014] JMP clear_loop
-    0xC6000000,    // [0x015] RET
-    0x0A200008,    // [0x016] SHL R2, 8
-    0x20210000,    // [0x017] ADD R2, R1
-    0x202A0000,    // [0x018] ADD R2, R10
-    0x0FC00000,    // [0x019] LDI R12, 0
-    0x27CE0000,    // [0x01A] CMP R12, R14
-    0xC4000026,    // [0x01B] JGE draw_rect_done
-    0x0FB00000,    // [0x01C] LDI R11, 0
-    0x27BD0000,    // [0x01D] CMP R11, R13
-    0xC4000022,    // [0x01E] JGE row_done
-    0x3192B000,    // [0x01F] STX R9, R2, R11
-    0x28B00001,    // [0x020] ADDI R11, 1
-    0xC000001D,    // [0x021] JMP col_loop
-    0x0FB00100,    // [0x022] LDI R11, 256
-    0x202B0000,    // [0x023] ADD R2, R11
-    0x28C00001,    // [0x024] ADDI R12, 1
-    0xC000001A,    // [0x025] JMP row_loop
-    0xC6000000,    // [0x026] RET
-    0x0FB00000,    // [0x027] LDI R11, 0
-    0x21B50000,    // [0x028] SUB R11, R5
-    0x0E5B0000,    // [0x029] MOV R5, R11
-    0xC6000000,    // [0x02A] RET
-    0x0FB00000,    // [0x02B] LDI R11, 0
-    0x21B80000,    // [0x02C] SUB R11, R8
-    0x0E8B0000,    // [0x02D] MOV R8, R11
-    0xC6000000,    // [0x02E] RET
-    0x0F30007E,    // [0x02F] LDI R3, 126
-    0x0F40005E,    // [0x030] LDI R4, 94
-    0xC6000000,    // [0x031] RET
-    0xC500000E,    // [0x032] CALL clear
-    0x80B000AA,    // [0x033] LDA R11, role
-    0x2AB00000,    // [0x034] CMPI R11, 0
-    0xC2000041,    // [0x035] JNE right_keys
-    0x80BFFF07,    // [0x036] LDA R11, MMIO_KEYS
-    0x0FC00020,    // [0x037] LDI R12, 32
-    0x24BC0000,    // [0x038] AND R11, R12
-    0xC100003B,    // [0x039] JEQ skip_lw
-    0x29600002,    // [0x03A] SUBI R6, 2
-    0x80BFFF07,    // [0x03B] LDA R11, MMIO_KEYS
-    0x0FC00080,    // [0x03C] LDI R12, 128
-    0x24BC0000,    // [0x03D] AND R11, R12
-    0xC1000040,    // [0x03E] JEQ skip_ls
-    0x28600002,    // [0x03F] ADDI R6, 2
-    0xC000004B,    // [0x040] JMP after_keys
-    0x80BFFF07,    // [0x041] LDA R11, MMIO_KEYS
-    0x0FC00001,    // [0x042] LDI R12, 1
-    0x24BC0000,    // [0x043] AND R11, R12
-    0xC1000046,    // [0x044] JEQ skip_ru
-    0x29700002,    // [0x045] SUBI R7, 2
-    0x80BFFF07,    // [0x046] LDA R11, MMIO_KEYS
-    0x0FC00002,    // [0x047] LDI R12, 2
-    0x24BC0000,    // [0x048] AND R11, R12
-    0xC100004B,    // [0x049] JEQ skip_rd
-    0x28700002,    // [0x04A] ADDI R7, 2
-    0x2A600000,    // [0x04B] CMPI R6, 0
-    0xC400004E,    // [0x04C] JGE no_l_top
-    0x0F600000,    // [0x04D] LDI R6, 0
-    0x2A6000A0,    // [0x04E] CMPI R6, 160
-    0xC3000051,    // [0x04F] JLT no_l_bot
-    0x0F6000A0,    // [0x050] LDI R6, 160
-    0x2A700000,    // [0x051] CMPI R7, 0
-    0xC4000054,    // [0x052] JGE no_r_top
-    0x0F700000,    // [0x053] LDI R7, 0
-    0x2A7000A0,    // [0x054] CMPI R7, 160
-    0xC3000057,    // [0x055] JLT no_r_bot
-    0x0F7000A0,    // [0x056] LDI R7, 160
-    0x80B000AA,    // [0x057] LDA R11, role
-    0x2AB00000,    // [0x058] CMPI R11, 0
-    0xC200005C,    // [0x059] JNE net_send_right
-    0x816FFF09,    // [0x05A] STA R6, MMIO_NET_TX
-    0xC000005D,    // [0x05B] JMP net_recv
-    0x817FFF09,    // [0x05C] STA R7, MMIO_NET_TX
-    0x80BFFF0A,    // [0x05D] LDA R11, MMIO_NET_RX
-    0x80C000AA,    // [0x05E] LDA R12, role
-    0x2AC00000,    // [0x05F] CMPI R12, 0
-    0xC2000063,    // [0x060] JNE net_store_left
-    0x0E7B0000,    // [0x061] MOV R7, R11
-    0xC0000064,    // [0x062] JMP after_net
-    0x0E6B0000,    // [0x063] MOV R6, R11
-    0x20350000,    // [0x064] ADD R3, R5
-    0x20480000,    // [0x065] ADD R4, R8
-    0x2A400000,    // [0x066] CMPI R4, 0
-    0xC400006A,    // [0x067] JGE no_top_wall
-    0x0F400000,    // [0x068] LDI R4, 0
-    0xC500002B,    // [0x069] CALL flip_dy
-    0x2A4000BC,    // [0x06A] CMPI R4, 188
-    0xC300006E,    // [0x06B] JLT no_bot_wall
-    0x0F4000BC,    // [0x06C] LDI R4, 188
-    0xC500002B,    // [0x06D] CALL flip_dy
-    0x2A300008,    // [0x06E] CMPI R3, 8
-    0xC400007A,    // [0x06F] JGE no_left_col
-    0x0EB40000,    // [0x070] MOV R11, R4
-    0x28B00004,    // [0x071] ADDI R11, 4
-    0x27B60000,    // [0x072] CMP R11, R6
-    0xC300007A,    // [0x073] JLT no_left_col
-    0x0EB60000,    // [0x074] MOV R11, R6
-    0x28B00020,    // [0x075] ADDI R11, 32
-    0x274B0000,    // [0x076] CMP R4, R11
-    0xC400007A,    // [0x077] JGE no_left_col
-    0x0F300009,    // [0x078] LDI R3, 9
-    0xC5000027,    // [0x079] CALL flip_dx
-    0x0EB30000,    // [0x07A] MOV R11, R3
-    0x28B00004,    // [0x07B] ADDI R11, 4
-    0x2AB000F8,    // [0x07C] CMPI R11, 248
-    0xC3000088,    // [0x07D] JLT no_right_col
-    0x0EB40000,    // [0x07E] MOV R11, R4
-    0x28B00004,    // [0x07F] ADDI R11, 4
-    0x27B70000,    // [0x080] CMP R11, R7
-    0xC3000088,    // [0x081] JLT no_right_col
-    0x0EB70000,    // [0x082] MOV R11, R7
-    0x28B00020,    // [0x083] ADDI R11, 32
-    0x274B0000,    // [0x084] CMP R4, R11
-    0xC4000088,    // [0x085] JGE no_right_col
-    0x0F3000F3,    // [0x086] LDI R3, 243
-    0xC5000027,    // [0x087] CALL flip_dx
-    0x2A300000,    // [0x088] CMPI R3, 0
-    0xC400008B,    // [0x089] JGE no_left_score
-    0xC500002F,    // [0x08A] CALL reset_ball
-    0x2A3000FC,    // [0x08B] CMPI R3, 252
-    0xC300008E,    // [0x08C] JLT no_right_score
-    0xC500002F,    // [0x08D] CALL reset_ball
-    0x0F100004,    // [0x08E] LDI R1, 4
-    0x0E260000,    // [0x08F] MOV R2, R6
-    0x809000A8,    // [0x090] LDA R9, blue
-    0x0FD00004,    // [0x091] LDI R13, 4
-    0x0FE00020,    // [0x092] LDI R14, 32
-    0xC5000016,    // [0x093] CALL draw_rect
-    0x0F1000F8,    // [0x094] LDI R1, 248
-    0x0E270000,    // [0x095] MOV R2, R7
-    0x809000A7,    // [0x096] LDA R9, red
-    0x0FD00004,    // [0x097] LDI R13, 4
-    0x0FE00020,    // [0x098] LDI R14, 32
-    0xC5000016,    // [0x099] CALL draw_rect
-    0x0E130000,    // [0x09A] MOV R1, R3
-    0x0E240000,    // [0x09B] MOV R2, R4
-    0x809000A9,    // [0x09C] LDA R9, white
-    0x0FD00004,    // [0x09D] LDI R13, 4
-    0x0FE00004,    // [0x09E] LDI R14, 4
-    0xC5000016,    // [0x09F] CALL draw_rect
-    0x810FFF03,    // [0x0A0] STA R0, MMIO_VSYNC
-    0x80BFFF03,    // [0x0A1] LDA R11, MMIO_VSYNC
-    0x2AB00000,    // [0x0A2] CMPI R11, 0
-    0xC20000A1,    // [0x0A3] JNE wait_vsync
-    0xC0000032,    // [0x0A4] JMP frame
-    0x000E0000,    // [0x0A5] vram_base: .WORD VRAM_BASE
-    0x000EC000,    // [0x0A6] vram_end: .WORD VRAM_END
-    0x00FF0000,    // [0x0A7] red: .WORD 0x00FF0000
-    0x000000FF,    // [0x0A8] blue: .WORD 0x000000FF
-    0x00FFFFFF,    // [0x0A9] white: .WORD 0x00FFFFFF
-    0x00000000,    // [0x0AA] role: .WORD 0
+    0x0FB0007A,    // [0x001] LDI R11, 122
+    0xC5000042,    // [0x002] CALL restart_game
+    0x8060013B,    // [0x003] LDA R6, game_state
+    0x2A600000,    // [0x004] CMPI R6, 0
+    0xC100001A,    // [0x005] JEQ game_active
+    0x2A600001,    // [0x006] CMPI R6, 1
+    0xC100000A,    // [0x007] JEQ draw_win
+    0x8010013A,    // [0x008] LDA R1, lose_color
+    0xC000000B,    // [0x009] JMP do_end_screen
+    0x80100139,    // [0x00A] LDA R1, win_color
+    0xC5000070,    // [0x00B] CALL fill_vram
+    0x810FFF03,    // [0x00C] STA R0, MMIO_VSYNC
+    0x806FFF03,    // [0x00D] LDA R6, MMIO_VSYNC
+    0x2A600000,    // [0x00E] CMPI R6, 0
+    0xC200000D,    // [0x00F] JNE end_wait
+    0x0F8003E8,    // [0x010] LDI R8, 1000
+    0x29800001,    // [0x011] SUBI R8, 1
+    0x2A800000,    // [0x012] CMPI R8, 0
+    0xC4000011,    // [0x013] JGE delay_loop
+    0x806FFF08,    // [0x014] LDA R6, MMIO_KEY_PRESS
+    0x0F700002,    // [0x015] LDI R7, 2
+    0x24670000,    // [0x016] AND R6, R7
+    0xC1000019,    // [0x017] JEQ no_restart_end
+    0xC5000042,    // [0x018] CALL restart_game
+    0xC0000003,    // [0x019] JMP frame
+    0xC500011E,    // [0x01A] CALL clear
+    0x80AFFF08,    // [0x01B] LDA R10, MMIO_KEY_PRESS
+    0x0E6A0000,    // [0x01C] MOV R6, R10
+    0x0F700010,    // [0x01D] LDI R7, 16
+    0x24670000,    // [0x01E] AND R6, R7
+    0xC1000021,    // [0x01F] JEQ no_space
+    0xC5000078,    // [0x020] CALL handle_bullet
+    0x0E6A0000,    // [0x021] MOV R6, R10
+    0x0F700002,    // [0x022] LDI R7, 2
+    0x24670000,    // [0x023] AND R6, R7
+    0xC1000026,    // [0x024] JEQ no_restart
+    0xC5000042,    // [0x025] CALL restart_game
+    0xC500008A,    // [0x026] CALL draw_bullets
+    0xC50000ED,    // [0x027] CALL draw_aliens
+    0x806FFF07,    // [0x028] LDA R6, MMIO_KEYS
+    0x0FD00004,    // [0x029] LDI R13, 4
+    0x246D0000,    // [0x02A] AND R6, R13
+    0xC1000030,    // [0x02B] JEQ skip_left
+    0x29B00001,    // [0x02C] SUBI R11, 1
+    0x2AB00000,    // [0x02D] CMPI R11, 0
+    0xC4000030,    // [0x02E] JGE skip_left
+    0x0FB00000,    // [0x02F] LDI R11, 0
+    0x806FFF07,    // [0x030] LDA R6, MMIO_KEYS
+    0x0FD00008,    // [0x031] LDI R13, 8
+    0x246D0000,    // [0x032] AND R6, R13
+    0xC1000038,    // [0x033] JEQ skip_right
+    0x28B00001,    // [0x034] ADDI R11, 1
+    0x2AB000F5,    // [0x035] CMPI R11, 245
+    0xC3000038,    // [0x036] JLT skip_right
+    0x0FB000F4,    // [0x037] LDI R11, 244
+    0x0E1B0000,    // [0x038] MOV R1, R11
+    0x0F2000A8,    // [0x039] LDI R2, 168
+    0x80500137,    // [0x03A] LDA R5, player_color
+    0xC50000D5,    // [0x03B] CALL draw_ship
+    0xC5000057,    // [0x03C] CALL check_game_over
+    0x810FFF03,    // [0x03D] STA R0, MMIO_VSYNC
+    0x806FFF03,    // [0x03E] LDA R6, MMIO_VSYNC
+    0x2A600000,    // [0x03F] CMPI R6, 0
+    0xC200003E,    // [0x040] JNE wait
+    0xC0000003,    // [0x041] JMP frame
+    0x8050018F,    // [0x042] LDA R5, aliens_init_addr
+    0x806001A8,    // [0x043] LDA R6, aliens_addr
+    0x0F700000,    // [0x044] LDI R7, 0
+    0x2A700018,    // [0x045] CMPI R7, 24
+    0xC400004B,    // [0x046] JGE rg_aliens_done
+    0x30857000,    // [0x047] LDX R8, R5, R7
+    0x31867000,    // [0x048] STX R8, R6, R7
+    0x28700001,    // [0x049] ADDI R7, 1
+    0xC0000045,    // [0x04A] JMP rg_alien_loop
+    0x8050013D,    // [0x04B] LDA R5, bullet_addr
+    0x0F600FFF,    // [0x04C] LDI R6, -1
+    0x0F700000,    // [0x04D] LDI R7, 0
+    0x2A700040,    // [0x04E] CMPI R7, 64
+    0xC4000053,    // [0x04F] JGE rg_bullets_done
+    0x31657000,    // [0x050] STX R6, R5, R7
+    0x28700001,    // [0x051] ADDI R7, 1
+    0xC000004E,    // [0x052] JMP rg_bullet_loop
+    0x8100013C,    // [0x053] STA R0, alien_tick
+    0x8100013B,    // [0x054] STA R0, game_state
+    0x0FB0007A,    // [0x055] LDI R11, 122
+    0xC6000000,    // [0x056] RET
+    0x805001A8,    // [0x057] LDA R5, aliens_addr
+    0x0F600000,    // [0x058] LDI R6, 0
+    0x0F700000,    // [0x059] LDI R7, 0
+    0x80800135,    // [0x05A] LDA R8, vram_base
+    0x0F9000A8,    // [0x05B] LDI R9, 168
+    0x0A900008,    // [0x05C] SHL R9, 8
+    0x20890000,    // [0x05D] ADD R8, R9
+    0x2A600018,    // [0x05E] CMPI R6, 24
+    0xC400006B,    // [0x05F] JGE cgo_check_win
+    0x30A56000,    // [0x060] LDX R10, R5, R6
+    0x2AA00000,    // [0x061] CMPI R10, 0
+    0xC3000069,    // [0x062] JLT cgo_next
+    0x28700001,    // [0x063] ADDI R7, 1
+    0x27A80000,    // [0x064] CMP R10, R8
+    0xC3000069,    // [0x065] JLT cgo_next
+    0x0FA00002,    // [0x066] LDI R10, 2
+    0x81A0013B,    // [0x067] STA R10, game_state
+    0xC6000000,    // [0x068] RET
+    0x28600001,    // [0x069] ADDI R6, 1
+    0xC000005E,    // [0x06A] JMP cgo_loop
+    0x2A700000,    // [0x06B] CMPI R7, 0
+    0xC200006F,    // [0x06C] JNE cgo_done
+    0x0FA00001,    // [0x06D] LDI R10, 1
+    0x81A0013B,    // [0x06E] STA R10, game_state
+    0xC6000000,    // [0x06F] RET
+    0x80D00135,    // [0x070] LDA R13, vram_base
+    0x80E00136,    // [0x071] LDA R14, vram_end
+    0x27DE0000,    // [0x072] CMP R13, R14
+    0xC4000077,    // [0x073] JGE fv_done
+    0x311D0000,    // [0x074] STX R1, R13, R0
+    0x28D00001,    // [0x075] ADDI R13, 1
+    0xC0000072,    // [0x076] JMP fv_loop
+    0xC6000000,    // [0x077] RET
+    0x8050013D,    // [0x078] LDA R5, bullet_addr
+    0x0F800000,    // [0x079] LDI R8, 0
+    0x2A800040,    // [0x07A] CMPI R8, 64
+    0xC4000089,    // [0x07B] JGE new_bullets_done
+    0x30658000,    // [0x07C] LDX R6, R5, R8
+    0x2A600000,    // [0x07D] CMPI R6, 0
+    0xC4000087,    // [0x07E] JGE bullet_exists
+    0x0F7000A5,    // [0x07F] LDI R7, 165
+    0x0A700008,    // [0x080] SHL R7, 8
+    0x207B0000,    // [0x081] ADD R7, R11
+    0x28700005,    // [0x082] ADDI R7, 5
+    0x80600135,    // [0x083] LDA R6, vram_base
+    0x20670000,    // [0x084] ADD R6, R7
+    0x31658000,    // [0x085] STX R6, R5, R8
+    0xC0000089,    // [0x086] JMP new_bullets_done
+    0x28800001,    // [0x087] ADDI R8, 1
+    0xC000007A,    // [0x088] JMP find_free_bullet
+    0xC6000000,    // [0x089] RET
+    0x8050013D,    // [0x08A] LDA R5, bullet_addr
+    0x0F800000,    // [0x08B] LDI R8, 0
+    0x2A800040,    // [0x08C] CMPI R8, 64
+    0xC40000AF,    // [0x08D] JGE bullets_done
+    0x30658000,    // [0x08E] LDX R6, R5, R8
+    0x2A600000,    // [0x08F] CMPI R6, 0
+    0xC30000AD,    // [0x090] JLT bullet_dne
+    0x80700137,    // [0x091] LDA R7, player_color
+    0x31760000,    // [0x092] STX R7, R6, R0
+    0x28600001,    // [0x093] ADDI R6, 1
+    0x31760000,    // [0x094] STX R7, R6, R0
+    0x286000FF,    // [0x095] ADDI R6, 255
+    0x31760000,    // [0x096] STX R7, R6, R0
+    0x28600001,    // [0x097] ADDI R6, 1
+    0x31760000,    // [0x098] STX R7, R6, R0
+    0x286000FF,    // [0x099] ADDI R6, 255
+    0x31760000,    // [0x09A] STX R7, R6, R0
+    0x28600001,    // [0x09B] ADDI R6, 1
+    0x31760000,    // [0x09C] STX R7, R6, R0
+    0x286000FF,    // [0x09D] ADDI R6, 255
+    0x31760000,    // [0x09E] STX R7, R6, R0
+    0x28600001,    // [0x09F] ADDI R6, 1
+    0x31760000,    // [0x0A0] STX R7, R6, R0
+    0x286000FF,    // [0x0A1] ADDI R6, 255
+    0x31760000,    // [0x0A2] STX R7, R6, R0
+    0x28600001,    // [0x0A3] ADDI R6, 1
+    0x31760000,    // [0x0A4] STX R7, R6, R0
+    0x30658000,    // [0x0A5] LDX R6, R5, R8
+    0x29600100,    // [0x0A6] SUBI R6, 256
+    0xC50000B0,    // [0x0A7] CALL check_bullet_kill
+    0x80900135,    // [0x0A8] LDA R9, vram_base
+    0x27690000,    // [0x0A9] CMP R6, R9
+    0xC40000AC,    // [0x0AA] JGE store_new_bullet
+    0x0F600FFF,    // [0x0AB] LDI R6, -1
+    0x31658000,    // [0x0AC] STX R6, R5, R8
+    0x28800001,    // [0x0AD] ADDI R8, 1
+    0xC000008C,    // [0x0AE] JMP bullet_loop
+    0xC6000000,    // [0x0AF] RET
+    0x80D001A8,    // [0x0B0] LDA R13, aliens_addr
+    0x0F900400,    // [0x0B1] LDI R9, 1024
+    0x0A900001,    // [0x0B2] SHL R9, 1
+    0x0FE00000,    // [0x0B3] LDI R14, 0
+    0x2AE00018,    // [0x0B4] CMPI R14, 24
+    0xC40000D4,    // [0x0B5] JGE cbk_done
+    0x30ADE000,    // [0x0B6] LDX R10, R13, R14
+    0x2AA00000,    // [0x0B7] CMPI R10, 0
+    0xC30000D2,    // [0x0B8] JLT cbk_next
+    0x0E460000,    // [0x0B9] MOV R4, R6
+    0x214A0000,    // [0x0BA] SUB R4, R10
+    0x2A400000,    // [0x0BB] CMPI R4, 0
+    0xC30000C3,    // [0x0BC] JLT cbk_check_right
+    0x27490000,    // [0x0BD] CMP R4, R9
+    0xC40000C3,    // [0x0BE] JGE cbk_check_right
+    0x0F3000FF,    // [0x0BF] LDI R3, 255
+    0x24430000,    // [0x0C0] AND R4, R3
+    0x2A40000C,    // [0x0C1] CMPI R4, 12
+    0xC30000CE,    // [0x0C2] JLT cbk_hit
+    0x0E460000,    // [0x0C3] MOV R4, R6
+    0x28400001,    // [0x0C4] ADDI R4, 1
+    0x214A0000,    // [0x0C5] SUB R4, R10
+    0x2A400000,    // [0x0C6] CMPI R4, 0
+    0xC30000D2,    // [0x0C7] JLT cbk_next
+    0x27490000,    // [0x0C8] CMP R4, R9
+    0xC40000D2,    // [0x0C9] JGE cbk_next
+    0x0F3000FF,    // [0x0CA] LDI R3, 255
+    0x24430000,    // [0x0CB] AND R4, R3
+    0x2A40000C,    // [0x0CC] CMPI R4, 12
+    0xC40000D2,    // [0x0CD] JGE cbk_next
+    0x0FA00FFF,    // [0x0CE] LDI R10, -1
+    0x31ADE000,    // [0x0CF] STX R10, R13, R14
+    0x0F600FFF,    // [0x0D0] LDI R6, -1
+    0xC00000D4,    // [0x0D1] JMP cbk_done
+    0x28E00001,    // [0x0D2] ADDI R14, 1
+    0xC00000B4,    // [0x0D3] JMP cbk_loop
+    0xC6000000,    // [0x0D4] RET
+    0x0E610000,    // [0x0D5] MOV R6, R1
+    0x0E720000,    // [0x0D6] MOV R7, R2
+    0x8080017E,    // [0x0D7] LDA R8, ship_widths_addr
+    0x0F900000,    // [0x0D8] LDI R9, 0
+    0x2A900007,    // [0x0D9] CMPI R9, 7
+    0xC40000EC,    // [0x0DA] JGE sh_done
+    0x30A89000,    // [0x0DB] LDX R10, R8, R9
+    0x0F40000C,    // [0x0DC] LDI R4, 12
+    0x214A0000,    // [0x0DD] SUB R4, R10
+    0x0B400001,    // [0x0DE] SHR R4, 1
+    0x0F300000,    // [0x0DF] LDI R3, 0
+    0x273A0000,    // [0x0E0] CMP R3, R10
+    0xC40000EA,    // [0x0E1] JGE sh_row_done
+    0x0E160000,    // [0x0E2] MOV R1, R6
+    0x20140000,    // [0x0E3] ADD R1, R4
+    0x20130000,    // [0x0E4] ADD R1, R3
+    0x0E270000,    // [0x0E5] MOV R2, R7
+    0x20290000,    // [0x0E6] ADD R2, R9
+    0xC5000126,    // [0x0E7] CALL put_pixel
+    0x28300001,    // [0x0E8] ADDI R3, 1
+    0xC00000E0,    // [0x0E9] JMP sh_col_loop
+    0x28900001,    // [0x0EA] ADDI R9, 1
+    0xC00000D9,    // [0x0EB] JMP sh_row_loop
+    0xC6000000,    // [0x0EC] RET
+    0x8040013C,    // [0x0ED] LDA R4, alien_tick
+    0x28400001,    // [0x0EE] ADDI R4, 1
+    0x2A40000A,    // [0x0EF] CMPI R4, 10
+    0xC30000F4,    // [0x0F0] JLT da_no_move
+    0x0F400000,    // [0x0F1] LDI R4, 0
+    0x0F500001,    // [0x0F2] LDI R5, 1
+    0xC00000F5,    // [0x0F3] JMP da_save_tick
+    0x0F500000,    // [0x0F4] LDI R5, 0
+    0x8140013C,    // [0x0F5] STA R4, alien_tick
+    0x0F600000,    // [0x0F6] LDI R6, 0
+    0x2A600018,    // [0x0F7] CMPI R6, 24
+    0xC4000106,    // [0x0F8] JGE aliens_done
+    0x807001A8,    // [0x0F9] LDA R7, aliens_addr
+    0x30776000,    // [0x0FA] LDX R7, R7, R6
+    0x2A700000,    // [0x0FB] CMPI R7, 0
+    0xC3000104,    // [0x0FC] JLT next_alien
+    0x80800138,    // [0x0FD] LDA R8, alien_color
+    0xC5000107,    // [0x0FE] CALL draw_alien
+    0x2A500000,    // [0x0FF] CMPI R5, 0
+    0xC1000104,    // [0x100] JEQ next_alien
+    0x28700100,    // [0x101] ADDI R7, 256
+    0x808001A8,    // [0x102] LDA R8, aliens_addr
+    0x31786000,    // [0x103] STX R7, R8, R6
+    0x28600001,    // [0x104] ADDI R6, 1
+    0xC00000F7,    // [0x105] JMP aliens_loop
+    0xC6000000,    // [0x106] RET
+    0x80900186,    // [0x107] LDA R9, alien_bitmap_addr
+    0x0FA00000,    // [0x108] LDI R10, 0
+    0x2AA00008,    // [0x109] CMPI R10, 8
+    0xC400011D,    // [0x10A] JGE al_done
+    0x3039A000,    // [0x10B] LDX R3, R9, R10
+    0x0EDA0000,    // [0x10C] MOV R13, R10
+    0x0AD00008,    // [0x10D] SHL R13, 8
+    0x20D70000,    // [0x10E] ADD R13, R7
+    0x0F400000,    // [0x10F] LDI R4, 0
+    0x0FE00400,    // [0x110] LDI R14, 1024
+    0x0AE00001,    // [0x111] SHL R14, 1
+    0x2A40000C,    // [0x112] CMPI R4, 12
+    0xC400011B,    // [0x113] JGE al_next_row
+    0x0E130000,    // [0x114] MOV R1, R3
+    0x241E0000,    // [0x115] AND R1, R14
+    0xC1000118,    // [0x116] JEQ al_skip_pixel
+    0x318D4000,    // [0x117] STX R8, R13, R4
+    0x0BE00001,    // [0x118] SHR R14, 1
+    0x28400001,    // [0x119] ADDI R4, 1
+    0xC0000112,    // [0x11A] JMP al_col
+    0x28A00001,    // [0x11B] ADDI R10, 1
+    0xC0000109,    // [0x11C] JMP al_row
+    0xC6000000,    // [0x11D] RET
+    0x80D00135,    // [0x11E] LDA R13, vram_base
+    0x80E00136,    // [0x11F] LDA R14, vram_end
+    0x27DE0000,    // [0x120] CMP R13, R14
+    0xC4000125,    // [0x121] JGE cl_done
+    0x310D0000,    // [0x122] STX R0, R13, R0
+    0x28D00001,    // [0x123] ADDI R13, 1
+    0xC0000120,    // [0x124] JMP cl_loop
+    0xC6000000,    // [0x125] RET
+    0x2A100000,    // [0x126] CMPI R1, 0
+    0xC3000134,    // [0x127] JLT pp_skip
+    0x2A100100,    // [0x128] CMPI R1, 256
+    0xC4000134,    // [0x129] JGE pp_skip
+    0x2A200000,    // [0x12A] CMPI R2, 0
+    0xC3000134,    // [0x12B] JLT pp_skip
+    0x2A2000C0,    // [0x12C] CMPI R2, 192
+    0xC4000134,    // [0x12D] JGE pp_skip
+    0x0ED20000,    // [0x12E] MOV R13, R2
+    0x0AD00008,    // [0x12F] SHL R13, 8
+    0x20D10000,    // [0x130] ADD R13, R1
+    0x80E00135,    // [0x131] LDA R14, vram_base
+    0x20DE0000,    // [0x132] ADD R13, R14
+    0x315D0000,    // [0x133] STX R5, R13, R0
+    0xC6000000,    // [0x134] RET
+    0x000E0000,    // [0x135] vram_base: .WORD VRAM_BASE
+    0x000EC000,    // [0x136] vram_end: .WORD VRAM_END
+    0x0000FF00,    // [0x137] player_color: .WORD 0x0000FF00
+    0x0000FF00,    // [0x138] alien_color: .WORD 0x0000FF00
+    0x0000FF00,    // [0x139] win_color: .WORD 0x0000FF00
+    0x00FF0000,    // [0x13A] lose_color: .WORD 0x00FF0000
+    0x00000000,    // [0x13B] game_state: .WORD 0
+    0x00000000,    // [0x13C] alien_tick: .WORD 0
+    0x0000013E,    // [0x13D] bullet_addr: .WORD bullet
+    0xFFFFFFFF,    // [0x13E] .WORD -1
+    0xFFFFFFFF,    // [0x13F] .WORD -1
+    0xFFFFFFFF,    // [0x140] .WORD -1
+    0xFFFFFFFF,    // [0x141] .WORD -1
+    0xFFFFFFFF,    // [0x142] .WORD -1
+    0xFFFFFFFF,    // [0x143] .WORD -1
+    0xFFFFFFFF,    // [0x144] .WORD -1
+    0xFFFFFFFF,    // [0x145] .WORD -1
+    0xFFFFFFFF,    // [0x146] .WORD -1
+    0xFFFFFFFF,    // [0x147] .WORD -1
+    0xFFFFFFFF,    // [0x148] .WORD -1
+    0xFFFFFFFF,    // [0x149] .WORD -1
+    0xFFFFFFFF,    // [0x14A] .WORD -1
+    0xFFFFFFFF,    // [0x14B] .WORD -1
+    0xFFFFFFFF,    // [0x14C] .WORD -1
+    0xFFFFFFFF,    // [0x14D] .WORD -1
+    0xFFFFFFFF,    // [0x14E] .WORD -1
+    0xFFFFFFFF,    // [0x14F] .WORD -1
+    0xFFFFFFFF,    // [0x150] .WORD -1
+    0xFFFFFFFF,    // [0x151] .WORD -1
+    0xFFFFFFFF,    // [0x152] .WORD -1
+    0xFFFFFFFF,    // [0x153] .WORD -1
+    0xFFFFFFFF,    // [0x154] .WORD -1
+    0xFFFFFFFF,    // [0x155] .WORD -1
+    0xFFFFFFFF,    // [0x156] .WORD -1
+    0xFFFFFFFF,    // [0x157] .WORD -1
+    0xFFFFFFFF,    // [0x158] .WORD -1
+    0xFFFFFFFF,    // [0x159] .WORD -1
+    0xFFFFFFFF,    // [0x15A] .WORD -1
+    0xFFFFFFFF,    // [0x15B] .WORD -1
+    0xFFFFFFFF,    // [0x15C] .WORD -1
+    0xFFFFFFFF,    // [0x15D] .WORD -1
+    0xFFFFFFFF,    // [0x15E] .WORD -1
+    0xFFFFFFFF,    // [0x15F] .WORD -1
+    0xFFFFFFFF,    // [0x160] .WORD -1
+    0xFFFFFFFF,    // [0x161] .WORD -1
+    0xFFFFFFFF,    // [0x162] .WORD -1
+    0xFFFFFFFF,    // [0x163] .WORD -1
+    0xFFFFFFFF,    // [0x164] .WORD -1
+    0xFFFFFFFF,    // [0x165] .WORD -1
+    0xFFFFFFFF,    // [0x166] .WORD -1
+    0xFFFFFFFF,    // [0x167] .WORD -1
+    0xFFFFFFFF,    // [0x168] .WORD -1
+    0xFFFFFFFF,    // [0x169] .WORD -1
+    0xFFFFFFFF,    // [0x16A] .WORD -1
+    0xFFFFFFFF,    // [0x16B] .WORD -1
+    0xFFFFFFFF,    // [0x16C] .WORD -1
+    0xFFFFFFFF,    // [0x16D] .WORD -1
+    0xFFFFFFFF,    // [0x16E] .WORD -1
+    0xFFFFFFFF,    // [0x16F] .WORD -1
+    0xFFFFFFFF,    // [0x170] .WORD -1
+    0xFFFFFFFF,    // [0x171] .WORD -1
+    0xFFFFFFFF,    // [0x172] .WORD -1
+    0xFFFFFFFF,    // [0x173] .WORD -1
+    0xFFFFFFFF,    // [0x174] .WORD -1
+    0xFFFFFFFF,    // [0x175] .WORD -1
+    0xFFFFFFFF,    // [0x176] .WORD -1
+    0xFFFFFFFF,    // [0x177] .WORD -1
+    0xFFFFFFFF,    // [0x178] .WORD -1
+    0xFFFFFFFF,    // [0x179] .WORD -1
+    0xFFFFFFFF,    // [0x17A] .WORD -1
+    0xFFFFFFFF,    // [0x17B] .WORD -1
+    0xFFFFFFFF,    // [0x17C] .WORD -1
+    0xFFFFFFFF,    // [0x17D] .WORD -1
+    0x0000017F,    // [0x17E] ship_widths_addr: .WORD ship_widths
+    0x00000002,    // [0x17F] .WORD 2
+    0x00000004,    // [0x180] .WORD 4
+    0x00000004,    // [0x181] .WORD 4
+    0x0000000A,    // [0x182] .WORD 10
+    0x0000000C,    // [0x183] .WORD 12
+    0x0000000C,    // [0x184] .WORD 12
+    0x0000000C,    // [0x185] .WORD 12
+    0x00000187,    // [0x186] alien_bitmap_addr: .WORD alien_bitmap
+    0x00000108,    // [0x187] .WORD 0x108
+    0x000000F0,    // [0x188] .WORD 0x0F0
+    0x000003FC,    // [0x189] .WORD 0x3FC
+    0x000006F6,    // [0x18A] .WORD 0x6F6
+    0x00000FFF,    // [0x18B] .WORD 0xFFF
+    0x00000BFD,    // [0x18C] .WORD 0xBFD
+    0x00000A05,    // [0x18D] .WORD 0xA05
+    0x0000030C,    // [0x18E] .WORD 0x30C
+    0x00000190,    // [0x18F] aliens_init_addr: .WORD aliens_init
+    0x000E140A,    // [0x190] .WORD 0x000E140A
+    0x000E142A,    // [0x191] .WORD 0x000E142A
+    0x000E144A,    // [0x192] .WORD 0x000E144A
+    0x000E146A,    // [0x193] .WORD 0x000E146A
+    0x000E148A,    // [0x194] .WORD 0x000E148A
+    0x000E14AA,    // [0x195] .WORD 0x000E14AA
+    0x000E14CA,    // [0x196] .WORD 0x000E14CA
+    0x000E14EA,    // [0x197] .WORD 0x000E14EA
+    0x000E300A,    // [0x198] .WORD 0x000E300A
+    0x000E302A,    // [0x199] .WORD 0x000E302A
+    0x000E304A,    // [0x19A] .WORD 0x000E304A
+    0x000E306A,    // [0x19B] .WORD 0x000E306A
+    0x000E308A,    // [0x19C] .WORD 0x000E308A
+    0x000E30AA,    // [0x19D] .WORD 0x000E30AA
+    0x000E30CA,    // [0x19E] .WORD 0x000E30CA
+    0x000E30EA,    // [0x19F] .WORD 0x000E30EA
+    0x000E4C0A,    // [0x1A0] .WORD 0x000E4C0A
+    0x000E4C2A,    // [0x1A1] .WORD 0x000E4C2A
+    0x000E4C4A,    // [0x1A2] .WORD 0x000E4C4A
+    0x000E4C6A,    // [0x1A3] .WORD 0x000E4C6A
+    0x000E4C8A,    // [0x1A4] .WORD 0x000E4C8A
+    0x000E4CAA,    // [0x1A5] .WORD 0x000E4CAA
+    0x000E4CCA,    // [0x1A6] .WORD 0x000E4CCA
+    0x000E4CEA,    // [0x1A7] .WORD 0x000E4CEA
+    0x000001A9,    // [0x1A8] aliens_addr: .WORD aliens
+    0x00000000,    // [0x1A9] .FILL 24, 0
+    0x00000000,    // [0x1AA]
+    0x00000000,    // [0x1AB]
+    0x00000000,    // [0x1AC]
+    0x00000000,    // [0x1AD]
+    0x00000000,    // [0x1AE]
+    0x00000000,    // [0x1AF]
+    0x00000000,    // [0x1B0]
+    0x00000000,    // [0x1B1]
+    0x00000000,    // [0x1B2]
+    0x00000000,    // [0x1B3]
+    0x00000000,    // [0x1B4]
+    0x00000000,    // [0x1B5]
+    0x00000000,    // [0x1B6]
+    0x00000000,    // [0x1B7]
+    0x00000000,    // [0x1B8]
+    0x00000000,    // [0x1B9]
+    0x00000000,    // [0x1BA]
+    0x00000000,    // [0x1BB]
+    0x00000000,    // [0x1BC]
+    0x00000000,    // [0x1BD]
+    0x00000000,    // [0x1BE]
+    0x00000000,    // [0x1BF]
+    0x00000000,    // [0x1C0]
 };
 
 #define PROGRAM_LENGTH (sizeof(program) / sizeof(uint32_t))
