@@ -1,6 +1,8 @@
-# KLW-32 — A Custom 32-bit CPU Emulator
-
 KLW-32 is a hand-built 32-bit CPU emulator written in C, complete with a custom assembler (Python), a 256×192 pixel framebuffer, memory-mapped I/O, TCP networking, and a suite of assembly programs including a rotating 3D wireframe cube, two-player networked Pong, and Space Invaders. A partial Verilog implementation of the same architecture also lives in the repo.
+
+<img width="757" height="553" alt="Screenshot 2026-05-12 at 2 04 19 PM" src="https://github.com/user-attachments/assets/41469b8a-a4a5-4e78-9f5a-abee8593d874" />
+<img width="758" height="551" alt="Screenshot 2026-05-12 at 2 05 36 PM" src="https://github.com/user-attachments/assets/787669a5-3bff-4ee2-9dfa-85bc271edad9" />
+<img width="754" height="549" alt="Screenshot 2026-05-12 at 2 04 51 PM" src="https://github.com/user-attachments/assets/133064b5-08d7-4642-8c47-367d60dd4c75" />
 
 ---
 
