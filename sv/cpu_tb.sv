@@ -5,7 +5,7 @@ module tb;
     always #5 clk = ~clk;
 
     initial begin
-        $readmemh("program.hex", dut.dp.u_mem.M);
+        $readmemh("program.hex", dut.dp.u_mem.u_ram.M);
         #12 rst = 0;
         wait (halt);
         #10;

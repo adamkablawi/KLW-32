@@ -1,4 +1,5 @@
 module datapath
+ #(parameter RAM_AW = 12)      // RAM is 2^RAM_AW words; see mem.sv for the map
  (input logic clk, rst,
   // load enables
   input logic pcLd, marLd, irLd, flgLd, regWE,
@@ -81,7 +82,7 @@ module datapath
         endcase
     end
 
-    regfile rf (.clk, .we(regWE), .rst,
+    regfile #(.SP_RST(1 << RAM_AW)) rf (.clk, .we(regWE), .rst,
                 .selRDS(selRD), .in(rfIn), .selRS1, .selRS2,
                 .dataRS1, .dataRS2);
 
@@ -93,8 +94,8 @@ module datapath
     register #(20) marReg (.clk, .D(mar_d), .clear(rst), .en(marLd), .Q(mar_q));
     register #(32) irReg (.clk, .D(memOut), .clear(rst), .en(irLd), .Q(ir_q));
 
-    mem u_mem (.clk(clk), .re(memRE), .we(memWE), .addr(mar_q),
-               .dataIn(memIn), .dataOut(memOut));
+    mem #(.RAM_AW(RAM_AW)) u_mem (.clk(clk), .re(memRE), .we(memWE), .addr(mar_q),
+                                  .dataIn(memIn), .dataOut(memOut));
 
 endmodule: datapath
 
@@ -255,6 +256,7 @@ module fsm
 endmodule: fsm
 
 module cpu
+ #(parameter RAM_AW = 12)      // 4K words of RAM
  (input logic clk, rst,
   output logic halt);
 
@@ -265,7 +267,7 @@ module cpu
     logic [3:0] aluOp, flags;
     logic [7:0] opcode;
 
-    datapath dp (.*);
+    datapath #(.RAM_AW(RAM_AW)) dp (.*);
     fsm ctl (.*);
 
 endmodule: cpu

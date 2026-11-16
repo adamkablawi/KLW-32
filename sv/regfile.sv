@@ -1,5 +1,5 @@
 // Register implementation
-// Parameterized reset values for stack pointer to reset to 0x80000
+// Parameterized reset value so the stack pointer can reset to the top of RAM
 module register
   #(parameter WIDTH = 8, 
     parameter logic [WIDTH-1:0] RST_VAL = '0)
@@ -16,7 +16,9 @@ endmodule: register
 
 // 16 register regfile
 // R0 not hardwired to 0 (programmer maintains this contract)
-module regfile 
+// R15 (SP) resets to SP_RST, the top of RAM; PUSH pre-decrements
+module regfile
+ #(parameter logic [31:0] SP_RST = 32'h01000)
  (input logic clk, we, rst,              // Clock, write enable, rst
   input logic [3:0] selRDS,              // Destination register (to write)
   input logic [31:0] in,                 // Data to be written
@@ -37,7 +39,7 @@ module regfile
     genvar i;
     generate
         for (i = 0; i < 16; i++) begin : rf
-            register #(.WIDTH(32), .RST_VAL(i == 15 ? 32'h80000 : 32'h0)) 
+            register #(.WIDTH(32), .RST_VAL(i == 15 ? SP_RST : 32'h0))
                 r (.D(in), .clk(clk), .en(load[i]), .clear(rst), .Q(out[i]));
         end
     endgenerate

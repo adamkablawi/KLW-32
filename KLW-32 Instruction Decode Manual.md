@@ -8,7 +8,7 @@ This manual decodes all 40 KLW-32 opcodes into fields, behavior, flag effects an
 
 **Timing convention.** In subcycle N the control unit drives its signals; every register and memory write happens on the clock edge that ends subcycle N. Memory reads are synchronous: assert `memRE` in subcycle N with MAR valid, and the word is on `memOut` during subcycle N+1.
 
-**Reset state** (from `main()`): PC = 0, MAR = 0, R15 (SP) = 0x80000, FLAGS = 0, all other registers 0. Execution starts at address 0.
+**Reset state** (from `main()`): PC = 0, MAR = 0, R15 (SP) = 0x80000, FLAGS = 0, all other registers 0. Execution starts at address 0. The RTL resets SP to the top of its smaller RAM instead (0x01000 with the default 4K words; see `sv/mem.sv`).
 
 **Word addressing.** Every address names one 32-bit word, so PC advances by 1 per instruction. Addresses are 20 bits; the emulator masks every address to 20 bits.
 
