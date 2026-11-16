@@ -844,7 +844,7 @@ int main(int argc, char **argv) {
         if (net_sock < 0) { perror("accept"); return 1; }
         net_role      = 0;
         net_connected = true;
-        printf("Peer connected. You are the left (blue) paddle.\n");
+        printf("Opponent connected. You are the left (blue) paddle.\n");
 
     } else if (argc >= 4 && strcmp(argv[1], "--connect") == 0) {
         net_sock = socket(AF_INET, SOCK_STREAM, 0);

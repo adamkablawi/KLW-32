@@ -2,8 +2,10 @@
 """
 Assembler for the 32-bit machine.
 Usage: python3 asm.py input.asm output.h
+Also writes output.hex (one word per line) for $readmemh.
 """
 
+import os
 import sys
 
 OPCODES = {
@@ -357,23 +359,31 @@ def write_header(path, encoded):
         f.write("#define PROGRAM_LENGTH (sizeof(program) / sizeof(uint32_t))\n\n")
         f.write("#endif\n")
 
+def write_hex(path, encoded):
+    """One 8-digit hex word per line, for $readmemh in the SV testbench."""
+    with open(path, 'w') as f:
+        for word, _ in encoded:
+            f.write(f"{word:08X}\n")
+
 def main():
     if len(sys.argv) != 3:
         print("Usage: python3 asm.py input.asm output.h", file=sys.stderr)
         sys.exit(1)
 
     src_path, out_path = sys.argv[1], sys.argv[2]
+    hex_path = os.path.splitext(out_path)[0] + '.hex'
 
     try:
         lines = readSource(src_path)
         labels = build_labels(lines)
         encoded = encode_program(lines, labels)
         write_header(out_path, encoded)
-    except ValueError as e:
+        write_hex(hex_path, encoded)
+    except (ValueError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(1)
 
-    print(f"assembled {len(encoded)} words into {out_path}")
+    print(f"assembled {len(encoded)} words into {out_path} and {hex_path}")
     user_labels = sorted(k for k in labels if k not in PREDEFINED_SYMBOLS)
     if user_labels:
         print(f"labels: {', '.join(user_labels)}")

@@ -375,39 +375,6 @@ Two instances of the emulator connect over TCP, each running the same binary. Th
 
 ---
 
-## Verilog Implementation (WIP)
-
-`KLW-32-VLG/` contains a partial hardware implementation of the same architecture in Verilog, targeting eventual FPGA synthesis.
-
-**Modules:**
-
-- **`alu.v`** — combinational ALU implementing ADD, SUB, MUL, DIV (unsigned), AND, IOR, XOR, NOT, SHL, SHR, ASR with correct flag (ZNCV) generation. `ASR` uses `$signed()` for sign-extending arithmetic shift.
-
-- **`regfile.v`** — 16 × 32-bit synchronous register file. Writes are clocked; reads are asynchronous (combinational output). All registers initialize to 0.
-
-- **`ram.v`** — synchronous single-port RAM (1M × 32-bit words by default). Both reads and writes are registered on the positive clock edge, producing a one-cycle read latency.
-
-- **`cpu.v`** — top-level CPU module wiring the above together. Uses the same 8-subcycle state machine as the C emulator:
-
-  ```
-  C0: ram_dtn_addr ← MAR
-  C1: PC ← PC + 1
-  C2: MBR ← ram_read_data
-  C3: IR ← MBR
-  C4: decode — set up regfile reads, ALU op, immediate operands
-  C5: latch reg-reg ALU operand B; issue STA write
-  C6: latch mem-ALU operand B (RAM data now valid); writeback for fast ops
-  C7: writeback for mem-ALU ops; MAR ← PC
-  ```
-
-  The Verilog pipeline is slightly restructured from the C version to account for synchronous RAM latency — operand B from memory must be latched in C6 (one cycle after the address is set in C4) rather than C5.
-
-- **`KLW-32-VLG/testing/`** — standalone testbenches for the ALU, RAM, and register file (`alu_tb.v`, `ram_tb.v`, `regfile_tb.v`) with accompanying `.vcd` waveform dumps.
-
-**Status:** The ALU, regfile, and RAM modules are complete and tested. The CPU state machine handles the core arithmetic, logic, load/store, and branch instructions. PUSH/POP, CALL/RET, LDX/STX, and MMIO are not yet implemented in Verilog.
-
----
-
 ## Building & Running
 
 **Dependencies:** SDL2, a C compiler (cc/clang/gcc), Python 3, pthreads.
